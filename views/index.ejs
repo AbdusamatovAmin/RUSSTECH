@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>РУСЬТЕХ — технологии будущего</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="logo-area">
+        <% if (content.logo) { %>
+          <img src="<%= content.logo %>" alt="Логотип РУСЬТЕХ" class="logo-img">
+        <% } else { %>
+          <div class="logo-placeholder">[Логотип РУСЬТЕХ]</div>
+        <% } %>
+        <h1 class="company-name">РУСЬТЕХ</h1>
+      </div>
+      <p class="tagline">Технологии будущего — сегодня и для каждого</p>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <!-- Миссия -->
+      <section class="section">
+        <h2>Миссия</h2>
+        <p class="mission-text"><%= content.mission %></p>
+      </section>
+
+      <!-- О компании -->
+      <section class="section">
+        <h2>О компании</h2>
+        <p><strong>Группа компаний «РУСЬТЕХ»</strong> — частная российская технологическая корпорация полного цикла.<br>
+        Год основания: 2026 | Штаб-квартира: Наукоград «Север» | Сотрудников: 45 000<br>
+        Форма собственности: частная, непубличная.</p>
+        <p><strong>Мы делаем всё сами:</strong> добываем сырьё, производим материалы, создаём процессоры и батареи, собираем устройства, автомобили, самолёты, запускаем спутники.</p>
+        <div class="info-block">
+          <h3>Почему наши цены такие низкие</h3>
+          <p><%= content.whyLowPrices %></p>
+        </div>
+      </section>
+
+      <!-- Заводы с фото -->
+      <section class="section">
+        <h2>Наши заводы</h2>
+        <div class="cards-grid">
+          <% content.plants.forEach((plant, idx) => { %>
+            <div class="card">
+              <% if (plant.image) { %>
+                <img src="<%= plant.image %>" alt="<%= plant.name %>" class="card-img">
+              <% } else { %>
+                <div class="card-img-placeholder">📷 Фото завода</div>
+              <% } %>
+              <h3><%= plant.name %></h3>
+              <p><%= plant.description %></p>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+
+      <!-- Автомобили -->
+      <section class="section">
+        <h2>Электромобили</h2>
+        <div class="cars-grid">
+          <% content.cars.forEach(car => { %>
+            <div class="car-card">
+              <% if (car.image) { %>
+                <img src="<%= car.image %>" alt="<%= car.name %>" class="car-img">
+              <% } else { %>
+                <div class="car-img-placeholder">🚗 <br> Изображение</div>
+              <% } %>
+              <h3><%= car.name %></h3>
+              <div class="price"><%= car.price %> ₽</div>
+              <p><%= car.description %></p>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+
+      <!-- Дополнительная галерея (если владелец добавил фото) -->
+      <% if (content.gallery && content.gallery.length) { %>
+        <section class="section">
+          <h2>Галерея</h2>
+          <div class="gallery">
+            <% content.gallery.forEach((item, idx) => { %>
+              <div class="gallery-item">
+                <img src="<%= item.imageBase64 %>" alt="Фото <%= idx+1 %>">
+                <% if (item.caption) { %><p class="caption"><%= item.caption %></p><% } %>
+              </div>
+            <% }); %>
+          </div>
+        </section>
+      <% } %>
+
+      <!-- Остальные разделы (фиксированный текст из задания) -->
+      <section class="section">
+        <h2>Технологические платформы</h2>
+        <h3>«МетаПолимер»</h3>
+        <p>Композит на основе переработанного ПЭТ-пластика, армированный углеродными нанотрубками. В 4 раза легче стали, не ржавеет, не проводит электричество. Стоимость сырья от 25 руб/кг.</p>
+        <h3>«Эфир» — беспроводная энергия</h3>
+        <p>Магнитно-резонансная передача энергии до 5 метров. КПД 85% на 1 м, обслуживает до 10 устройств.</p>
+      </section>
+
+      <section class="section">
+        <h2>Процессоры «Кристалл»</h2>
+        <p>На гетероструктурах из дисульфида молибдена и графена. Энергопотребление в 4 раза ниже, радиационная стойкость в 10 раз выше. Линейки: Народный (4 ядра, 1,8 ГГц), Стандарт (8 ядер, 3,2 ГГц), Ультра (16 ядер, 4,2 ГГц + нейропроцессор 50 TOPS).</p>
+      </section>
+
+      <section class="section">
+        <h2>Батареи «Импульс»</h2>
+        <p>Твердотельные аккумуляторы с плотностью энергии 1000 Вт·ч/кг (в 3,5 раза лучше Tesla). Ресурс 5000 циклов, зарядка до 80% за 8-15 минут, работа при -70°C до +150°C.</p>
+      </section>
+
+      <section class="section">
+        <h2>Электронные устройства</h2>
+        <p>Линейки «Народный» (от 500 ₽), «Стандарт» (от 3000 ₽), «Ультра» (от 9000 ₽), «Мини», «Лайт». Защита IP69, беспроводная зарядка, экраны OLED.</p>
+      </section>
+
+      <section class="section">
+        <h2>Авиация и космос</h2>
+        <p>Электрический мини-джет «Стрим-9» (750 тыс. руб., 9 пассажиров, VTOL), лайнер «Терем-Глобал» (5 млн руб., 19 пассажиров, дальность 14 000 км), ракеты «Вихрь» и «Ураган», шаттл «Скиф», лунная программа.</p>
+      </section>
+
+      <section class="section">
+        <h2>Спутниковый интернет «Эфир-Нет»</h2>
+        <p>1000 спутников, бесплатно для всех устройств РУСЬТЕХ. Задержка <15 мс, покрытие всей планеты.</p>
+      </section>
+
+      <section class="section">
+        <h2>Как купить</h2>
+        <p>Предзаказ — 10%, запрет перепродажи 3 года. Гарантия: электроника 3 года, авто 5 лет, автодома 10 лет, самолёты 10 лет. Пожизненная поддержка «Эфир-Нет».</p>
+        <p>Горячая линия: <strong><%= content.contactPhone %></strong><br>Сайт: rustech.onrender.com</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026-2029 Группа компаний «РУСЬТЕХ». Все технологии защищены 2000+ патентов.<br>Цены указаны в рублях с НДС. Сделано в России из переработанного сырья.</p>
+    </div>
+  </footer>
+</body>
+</html>

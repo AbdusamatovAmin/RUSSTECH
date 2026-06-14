@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Панель владельца — РУСЬТЕХ</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin-panel { background: #0a0a0a; padding: 2rem; }
+    .card { background: #111; padding: 1rem; margin-bottom: 2rem; border-radius: 0.75rem; }
+    .image-preview { max-width: 200px; margin: 10px 0; border-radius: 8px; }
+    input, textarea { width: 100%; padding: 0.6rem; margin: 0.5rem 0; background: #222; border: 1px solid #2c9b6e; color: #fff; border-radius: 8px; }
+    button.btn { background: #2c9b6e; color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 2rem; cursor: pointer; margin-top: 0.5rem; }
+    button.btn-danger { background: #b33; }
+    hr { border-color: #2c9b6e; margin: 2rem 0; }
+    .gallery-item { display: inline-block; margin: 10px; text-align: center; background: #1a1a1a; padding: 10px; border-radius: 8px; }
+    .gallery-item img { max-width: 150px; max-height: 150px; }
+  </style>
+</head>
+<body class="admin-panel">
+  <div class="container">
+    <h1>Панель управления владельца</h1>
+    <a href="/" class="btn" target="_blank">Посмотреть сайт</a> 
+    <a href="/admin/logout" class="btn btn-danger">Выйти</a>
+
+    <!-- Редактирование текстов -->
+    <div class="card">
+      <h2>Редактировать тексты</h2>
+      <label>Миссия:</label>
+      <textarea id="mission" rows="2"><%= content.mission %></textarea>
+      <button onclick="updateText('mission', document.getElementById('mission').value)">Сохранить миссию</button>
+
+      <label>Почему низкие цены:</label>
+      <textarea id="whyLowPrices" rows="3"><%= content.whyLowPrices %></textarea>
+      <button onclick="updateText('whyLowPrices', document.getElementById('whyLowPrices').value)">Сохранить преимущества</button>
+
+      <label>Телефон горячей линии:</label>
+      <input type="text" id="contactPhone" value="<%= content.contactPhone %>">
+      <button onclick="updateText('contactPhone', document.getElementById('contactPhone').value)">Сохранить телефон</button>
+    </div>
+
+    <!-- Логотип -->
+    <div class="card">
+      <h2>Логотип компании</h2>
+      <% if (content.logo) { %>
+        <img src="<%= content.logo %>" class="image-preview" alt="Текущий логотип">
+      <% } else { %>
+        <p>Логотип не загружен</p>
+      <% } %>
+      <input type="file" id="logoFile" accept="image/*">
+      <button onclick="uploadImage('logo')">Загрузить новый логотип</button>
+    </div>
+
+    <!-- Заводы -->
+    <h2>Редактирование заводов</h2>
+    <% content.plants.forEach((plant, idx) => { %>
+      <div class="card">
+        <h3><%= plant.name %></h3>
+        <% if (plant.image) { %>
+          <img src="<%= plant.image %>" class="image-preview">
+        <% } %>
+        <textarea id="plantDesc_<%= idx %>" rows="3"><%= plant.description %></textarea>
+        <button onclick="updateText('plantDesc', document.getElementById('plantDesc_<%= idx %>').value, <%= idx %>)">Сохранить описание</button>
+        <input type="file" id="plantImg_<%= idx %>" accept="image/*">
+        <button onclick="uploadImage('plant', <%= idx %>)">Загрузить фото завода</button>
+      </div>
+    <% }); %>
+
+    <!-- Автомобили -->
+    <h2>Автомобили</h2>
+    <% content.cars.forEach(car => { %>
+      <div class="card">
+        <h3><%= car.name %></h3>
+        <% if (car.image) { %>
+          <img src="<%= car.image %>" class="image-preview">
+        <% } %>
+        <label>Цена (руб):</label>
+        <input type="text" id="carPrice_<%= car.id %>" value="<%= car.price %>">
+        <button onclick="updateCarField('<%= car.id %>', 'price', document.getElementById('carPrice_<%= car.id %>').value)">Сохранить цену</button>
+        <label>Описание:</label>
+        <textarea id="carDesc_<%= car.id %>" rows="3"><%= car.description %></textarea>
+        <button onclick="updateCarField('<%= car.id %>', 'desc', document.getElementById('carDesc_<%= car.id %>').value)">Сохранить описание</button>
+        <input type="file" id="carImg_<%= car.id %>" accept="image/*">
+        <button onclick="uploadImage('car', null, '<%= car.id %>')">Загрузить фото автомобиля</button>
+      </div>
+    <% }); %>
+
+    <!-- Галерея дополнительных фото -->
+    <div class="card">
+      <h2>Дополнительная галерея</h2>
+      <div id="galleryList">
+        <% if (content.gallery && content.gallery.length) { %>
+          <% content.gallery.forEach((item, idx) => { %>
+            <div class="gallery-item">
+              <img src="<%= item.imageBase64 %>">
+              <p><%= item.caption || '' %></p>
+              <button class="btn-danger" onclick="deleteGalleryItem(<%= idx %>)">Удалить</button>
+            </div>
+          <% }); %>
+        <% } else { %> <p>Нет дополнительных фото</p> <% } %>
+      </div>
+      <h3>Добавить новое фото</h3>
+      <input type="file" id="newGalleryImg" accept="image/*">
+      <input type="text" id="newGalleryCaption" placeholder="Подпись к фото">
+      <button onclick="addGalleryImage()">Добавить в галерею</button>
+    </div>
+
+  </div>
+
+  <script>
+    async function updateText(field, value, plantIndex = null, carId = null) {
+      const body = { field, value };
+      if (plantIndex !== null) body.plantIndex = plantIndex;
+      if (carId !== null) body.carId = carId;
+      const res = await fetch('/admin/update-text', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) alert('Сохранено!');
+      else alert('Ошибка');
+    }
+
+    async function updateCarField(carId, type, value) {
+      const field = (type === 'price') ? 'carPrice' : 'carDesc';
+      await updateText(field, value, null, carId);
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadImage(target, plantIndex = null, carId = null) {
+      let fileInput;
+      if (target === 'logo') fileInput = document.getElementById('logoFile');
+      else if (target === 'plant') fileInput = document.getElementById(`plantImg_${plantIndex}`);
+      else if (target === 'car') fileInput = document.getElementById(`carImg_${carId}`);
+      else if (target === 'gallery') fileInput = document.getElementById('newGalleryImg');
+      if (!fileInput || !fileInput.files[0]) return alert('Выберите файл');
+      const base64 = await readFileAsBase64(fileInput.files[0]);
+      const body = { target, imageBase64: base64 };
+      if (plantIndex !== null) body.index = plantIndex;
+      if (carId !== null) body.carId = carId;
+      if (target === 'gallery') {
+        const caption = document.getElementById('newGalleryCaption').value;
+        body.caption = caption;
+      }
+      const res = await fetch('/admin/upload-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        alert('Изображение загружено');
+        location.reload();
+      } else alert('Ошибка');
+    }
+
+    async function addGalleryImage() {
+      await uploadImage('gallery');
+    }
+
+    async function deleteGalleryItem(index) {
+      if (!confirm('Удалить фото?')) return;
+      const res = await fetch('/admin/delete-gallery', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ index })
+      });
+      if (res.ok) location.reload();
+      else alert('Ошибка');
+    }
+  </script>
+</body>
+</html>
